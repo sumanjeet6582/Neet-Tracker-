@@ -10,8 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip Android project
-        run: unzip -o neet-2027-android-app.zip
+      - name: Unzip and patch Android project
+        run: |
+          unzip -o neet-2027-android-app.zip
+          python3 -c 'import re; p="app/src/main/java/com/suman/neet2027/DailyReminderWorker.kt"; s=open(p).read(); nl=chr(92)+"n"; rep=f"val summary = \"Phy: ${{plan.phy.text}}{nl}Chem: ${{plan.chem.text}}{nl}Bio: ${{plan.bio.text}}{nl}Rev: ${{plan.rev}}\""; open(p,"w").write(re.sub(r"val summary = \"Phy:.*?plan\.rev\}\"", lambda _: rep, s, flags=re.S))'
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
